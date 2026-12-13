@@ -95,6 +95,23 @@ prepare() {
     ./scripts/prepare_torch.sh
     ./scripts/prepare_reown.sh
 
+    # monero_c's dependency builder (simplybs) compiles its own llvm-objcopy, whose
+    # CMake auto-detects zstd/zlib/libxml2 from the host but then can't see their
+    # headers. Upstream's Debian image has none of them, so turn them off. The
+    # depends Makefile re-checks out simplybs on every run; fetch it once here
+    # and drop that step so the patch sticks.
+    pushd scripts/monero_c/contrib/depends >/dev/null
+        make simplybs
+        sed -i 's/-DLLVM_INCLUDE_TESTS=OFF/& -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_ZLIB=OFF -DLLVM_ENABLE_LIBXML2=OFF/' \
+            simplybs/packages/native/llvm-objcopy.json
+        sed -i 's/^all: simplybs /all: /' Makefile
+        if ! grep -q 'LLVM_ENABLE_ZSTD=OFF' simplybs/packages/native/llvm-objcopy.json ||
+            grep -q '^all: simplybs' Makefile; then
+            echo "Failed to patch monero_c's simplybs llvm-objcopy recipe" >&2
+            return 1
+        fi
+    popd >/dev/null
+
     # cw_mweb's Dart bindings are generated from libmweb.h, which upstream only
     # produces in its Android NDK build. A host build yields the same header.
     # Litecoin/MWEB is not enabled in the Linux app, so the library itself is unused.
@@ -137,8 +154,15 @@ build() {
     _setup_env
     cd "cake_wallet-${pkgver}"
 
-    # Monero and Wownero wallet libraries (monero_c), loaded at runtime
-    ./scripts/linux/build_monero_all.sh
+    # Monero and Wownero wallet libraries (monero_c), loaded at runtime. Same as
+    # scripts/linux/build_monero_all.sh, minus its prepare_moneroc.sh call, which
+    # would `git reset --hard` monero_c and undo the patch from prepare()
+    pushd scripts/monero_c >/dev/null
+        local _coin
+        for _coin in monero wownero; do
+            ./build_single.sh "${_coin}" x86_64-linux-gnu -j"$(nproc)"
+        done
+    popd >/dev/null
 
     flutter build linux --release
 }
