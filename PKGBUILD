@@ -103,6 +103,8 @@ prepare() {
             -o ../android/src/main/jniLibs/arm64-v8a/libmweb.so .
     popd >/dev/null
     pushd cw_mweb >/dev/null
+        # ffigen's libclang doesn't find clang's builtin headers (stddef.h) on its own
+        printf "compiler-opts:\n  - '-I%s/include'\n" "$(clang -print-resource-dir)" >> ffigen_config.yaml
         flutter pub get
         dart run ffigen --config ffigen_config.yaml
     popd >/dev/null
