@@ -52,6 +52,9 @@ _setup_env() {
     # Upstream scripts write git URL rewrites with `git config --global`;
     # the environment may point GIT_CONFIG_GLOBAL at /dev/null
     export GIT_CONFIG_GLOBAL="${HOME}/.gitconfig"
+    # monero_c applies its patches as commits (git am), which needs an identity
+    export GIT_AUTHOR_NAME="makepkg" GIT_AUTHOR_EMAIL="makepkg@localhost"
+    export GIT_COMMITTER_NAME="makepkg" GIT_COMMITTER_EMAIL="makepkg@localhost"
     export PUB_CACHE="${HOME}/.pub-cache"
     export CARGO_HOME="${HOME}/.cargo"
     export RUSTUP_HOME="${HOME}/.rustup"
