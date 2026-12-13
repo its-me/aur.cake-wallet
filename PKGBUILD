@@ -102,7 +102,6 @@ prepare() {
         CGO_ENABLED=1 go build -buildmode=c-shared \
             -o ../android/src/main/jniLibs/arm64-v8a/libmweb.so .
     popd >/dev/null
-    cp pubspec_overrides.yaml cw_mweb/pubspec_overrides.yaml
     pushd cw_mweb >/dev/null
         flutter pub get
         dart run ffigen --config ffigen_config.yaml
