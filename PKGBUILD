@@ -49,6 +49,9 @@ sha256sums=('c6d4efa862913b945ebcc9ecc9d85ccff9926d1d1b769c03913e09b50ceae09e'
 _setup_env() {
     # Keep pub, cargo, rustup, go and git config out of the user's real $HOME
     export HOME="${srcdir}/home"
+    # Upstream scripts write git URL rewrites with `git config --global`;
+    # the environment may point GIT_CONFIG_GLOBAL at /dev/null
+    export GIT_CONFIG_GLOBAL="${HOME}/.gitconfig"
     export PUB_CACHE="${HOME}/.pub-cache"
     export CARGO_HOME="${HOME}/.cargo"
     export RUSTUP_HOME="${HOME}/.rustup"
@@ -58,6 +61,7 @@ _setup_env() {
     export FLUTTER_SUPPRESS_ANALYTICS=true
     export DART_SUPPRESS_ANALYTICS=true
     mkdir -p "${HOME}"
+    touch "${GIT_CONFIG_GLOBAL}"
 }
 
 prepare() {
